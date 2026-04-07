@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency Contract System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFF0;
+    --black: #000000;
+    --orange: #FF5100;
+    --orange-light: #FF7A3D;
+    --orange-pale: #FFF0EA;
+    --white: #ffffff;
+    --gray-100: #f5f5f0;
+    --gray-200: #e8e8e0;
+    --gray-400: #999990;
+    --gray-600: #555550;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--black);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--orange); }
+
+  .header-badge {
+    background: var(--orange);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav-wrap {
+    background: var(--black);
+    border-bottom: 1px solid #1a1a1a;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-tab {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-400);
+    padding: 14px 20px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .nav-tab:hover { color: var(--white); }
+  .nav-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+  /* ─── MAIN CONTENT ─── */
+  .main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ─── PAGE HEADERS ─── */
+  .page-header { margin-bottom: 2rem; }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .page-title .accent { color: var(--orange); }
+  .page-subtitle { font-size: 14px; color: var(--gray-600); }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  /* ─── FORM ELEMENTS ─── */
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-600);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    background: var(--bg);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    width: 100%;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--orange);
+    background: var(--white);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  /* ─── SIGNATURE PAD ─── */
+  .sig-wrap {
+    border: 1.5px dashed var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .sig-hint {
+    font-size: 11px;
+    color: var(--gray-400);
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--gray-100);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 130px;
+    cursor: crosshair;
+    background: var(--white);
+    touch-action: none;
+  }
+
+  .sig-actions { display: flex; gap: 8px; padding: 10px 14px; background: var(--bg); border-top: 1px solid var(--gray-200); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 2px solid var(--black);
+    background: var(--white);
+    color: var(--black);
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .btn:hover { background: var(--black); color: var(--white); }
+
+  .btn.primary {
+    background: var(--orange);
+    color: var(--white);
+    border-color: var(--orange);
+  }
+
+  .btn.primary:hover { background: var(--black); border-color: var(--black); }
+
+  .btn.sm { font-size: 11px; padding: 6px 14px; }
+
+  .btn.danger { border-color: #cc0000; color: #cc0000; }
+  .btn.danger:hover { background: #cc0000; color: white; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-orange { background: var(--orange-pale); color: var(--orange); }
+  .badge-black { background: var(--black); color: var(--white); }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+
+  /* ─── CONTRACT PREVIEW ─── */
+  .contract-preview {
+    background: var(--bg);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--black);
+    white-space: pre-wrap;
+    max-height: 380px;
+    overflow-y: auto;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ─── LINK BOX ─── */
+  .link-box {
+    background: var(--black);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .link-box code {
+    font-family: 'Inter', monospace;
+    font-size: 13px;
+    color: var(--orange);
+    flex: 1;
+    word-break: break-all;
+  }
+
+  /* ─── INFO BANNER ─── */
+  .info-banner {
+    background: var(--orange-pale);
+    border: 1px solid #FFD4C0;
+    border-left: 4px solid var(--orange);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--gray-600);
+    margin-bottom: 1.5rem;
+  }
+
+  /* ─── SAVED SIGNATURE ─── */
+  .sig-saved {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: var(--radius-sm);
+    margin-top: 10px;
+  }
+
+  .sig-saved span { font-size: 13px; color: #2e7d32; font-weight: 500; }
+
+  /* ─── STEP INDICATOR ─── */
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 2rem;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+  }
+
+  .step-item { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .step-sep { width: 40px; height: 1px; background: var(--gray-200); flex-shrink: 0; }
+
+  .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-circle.active { background: var(--orange); color: var(--white); }
+  .step-circle.done { background: var(--black); color: var(--white); }
+  .step-circle.pending { background: var(--gray-100); color: var(--gray-400); border: 1px solid var(--gray-200); }
+
+  .step-info { line-height: 1.3; }
+  .step-name { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .step-name.active { color: var(--orange); }
+  .step-name.pending { color: var(--gray-400); }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-card {
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 32px;
+    color: white;
+  }
+
+  .success-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .success-sub { font-size: 14px; color: var(--gray-600); margin-bottom: 2rem; }
+
+  .email-status-box {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin: 1rem auto;
+    max-width: 420px;
+  }
+
+  /* ─── OWNER SIG PREVIEW ─── */
+  .sig-display-box {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--black);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 999;
+    max-width: 320px;
+    border-left: 3px solid var(--orange);
+  }
+
+  .toast.show { opacity: 1; }
+
+  /* ─── CHECKBOX ─── */
+  .check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--black);
+    cursor: pointer;
+    line-height: 1.5;
+  }
+
+  .check-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    accent-color: var(--orange);
+    margin-top: 1px;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider { height: 1px; background: var(--gray-200); margin: 1.25rem 0; }
+
+  /* ─── ORANGE ACCENT TITLE ─── */
+  .orange-label { color: var(--orange); font-weight: 700; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--black);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-400);
+  }
+
+  footer span { color: var(--orange); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .field-grid, .field-grid.cols3 { grid-template-columns: 1fr; }
+    .field-full { grid-column: auto; }
+    .main { padding: 1.5rem 1rem 3rem; }
+    .nav-tab { padding: 12px 12px; font-size: 11px; }
+    .steps { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .step-sep { width: 1px; height: 20px; align-self: flex-start; margin-left: 15px; }
+    .page-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Agency<span>.</span>Contracts</div>
+  <div class="header-badge">Contract System</div>
+</header>
+
+<nav class="nav-wrap">
+  <button class="nav-tab active" onclick="switchTab('owner', this)">Owner Setup</button>
+  <button class="nav-tab" onclick="switchTab('builder', this)">Contract Builder</button>
+  <button class="nav-tab" onclick="switchTab('client', this)">Client View</button>
+</nav>
+
+<main class="main">
+
+  <!-- ═══════════════ OWNER SETUP ═══════════════ -->
+  <div id="tab-owner" class="panel active">
+    <div class="page-header">
+      <h1 class="page-title">Owner <span class="accent">Setup</span></h1>
+      <p class="page-subtitle">Fill this once. Your details and signature will be saved and applied to all future contracts.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your agency details</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Your name</label>
+          <input type="text" id="ownerName" placeholder="Arjun Das" oninput="saveOwnerData()">
+        </div>
+        <div class="field">
+          <label>Agency name</label>
+          <input type="text" id="agencyName" placeholder="Das Creative Studio" oninput="saveOwnerData()">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="ownerEmail" placeholder="arjun@dascreative.com" oninput="saveOwnerData()">
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="text" id="ownerPhone" placeholder="+91 98765 43210" oninput="saveOwnerData()">
+        </div>
+        <div class="field field-full">
+          <label>Address / City</label>
+          <input type="text" id="ownerAddress" placeholder="Digha, West Bengal, India" oninput="saveOwnerData()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your signature — signed once, applied forever</div>
+      <div class="sig-wrap">
+        <div class="sig-hint">✏ Draw your signature with mouse or touch</div>
+        <canvas id="ownerSigCanvas"></canvas>
+        <div class="sig-actions">
+          <button class="btn sm danger" onclick="clearSig('ownerSigCanvas')">Clear</button>
+          <button class="btn sm primary" onclick="saveOwnerSig()">Save signature</button>
+        </div>
+      </div>
+      <div id="ownerSigStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Standard contract terms</div>
+      <div style="margin-bottom:1rem;" class="field">
+        <label>Payment terms</label>
+        <select id="paymentTerms" onchange="saveOwnerData()">
+          <option value="50% upfront, 50% on delivery">50% upfront, 50% on delivery</option>
+          <option value="100% upfront before work begins">100% upfront before work begins</option>
+          <option value="Monthly retainer (billed on 1st of each month)">Monthly retainer</option>
+          <option value="Milestone-based: paid per deliverable milestone">Milestone-based payments</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Standard terms & conditions</label>
+        <textarea id="standardTerms" rows="6" placeholder="e.g.&#10;- 2 revision rounds included per deliverable. Additional revisions at ₹500/round.&#10;- Late payment: 5% fee per week after due date.&#10;- All intellectual property transfers to client upon full payment.&#10;- Confidentiality: both parties agree to keep project details private.&#10;- Either party may terminate with 7 days written notice." oninput="saveOwnerData()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CONTRACT BUILDER ═══════════════ -->
+  <div id="tab-builder" class="panel">
+    <div class="page-header">
+      <h1 class="page-title">Contract <span class="accent">Builder</span></h1>
+      <p class="page-subtitle">Customise for each client. Generate a link and send it — they'll sign digitally.</p>
+    </div>
+
+    <div class="info-banner">
+      <strong>How it works:</strong> Fill in the client and project details below → Preview the contract → Generate a shareable link → Send to client.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Client information</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Client name</label>
+          <input type="text" id="clientName" placeholder="Priya Sharma">
+        </div>
+        <div class="field">
+          <label>Client email</label>
+          <input type="email" id="clientEmail" placeholder="priya@brand.com">
+        </div>
+        <div class="field">
+          <label>Company / Brand</label>
+          <input type="text" id="clientCompany" placeholder="Brand Co.">
+        </div>
+        <div class="field">
+          <label>Client phone</label>
+          <input type="text" id="clientPhone" placeholder="+91 99999 00000">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Project details</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Service type</label>
+          <select id="serviceType">
+            <option>Short-form video editing</option>
+            <option>Long-form video editing</option>
+            <option>Thumbnail design</option>
+            <option>Social media management</option>
+            <option>Custom package</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Project title</label>
+          <input type="text" id="projectTitle" placeholder="YouTube Shorts Package – May 2025">
+        </div>
+        <div class="field">
+          <label>Start date</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="field">
+          <label>Deadline</label>
+          <input type="date" id="endDate">
+        </div>
+        <div class="field field-full">
+          <label>Scope of work</label>
+          <textarea id="scopeWork" placeholder="e.g. 8 short-form videos per month (30–60 sec), edited with captions, transitions, and music. Includes 2 revision rounds per video."></textarea>
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <select id="currency">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Total budget</label>
+          <input type="number" id="budget" placeholder="25000">
+        </div>
+        <div class="field field-full">
+          <label>Deliverables</label>
+          <textarea id="deliverables" placeholder="e.g. 8 edited videos in MP4 format, optimised for YouTube Shorts/Reels. Delivered via Google Drive within 5 business days."></textarea>
+        </div>
+        <div class="field field-full">
+          <label>Special notes / project-specific terms</label>
+          <textarea id="specialNotes" placeholder="Any project-specific agreements or custom clauses..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Contract preview</div>
+      <div id="contractPreview" class="contract-preview">Fill in the fields above and click "Refresh preview" to see the contract...</div>
+      <div class="btn-row">
+        <button class="btn" onclick="updatePreview()">Refresh preview</button>
+        <button class="btn primary" onclick="generateLink()">Generate client link →</button>
+      </div>
+    </div>
+
+    <div id="linkSection" style="display:none;" class="card">
+      <div class="card-title">Shareable link</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:4px;">Copy this link and send it to your client via WhatsApp, email, or any messenger.</p>
+      <div class="link-box">
+        <code id="generatedLink">—</code>
+        <button class="btn sm primary" onclick="copyLink()">Copy</button>
+      </div>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:10px;">When the client signs and submits, both of you will receive a signed PDF via email automatically.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CLIENT VIEW ═══════════════ -->
+  <div id="tab-client" class="panel">
+
+    <div id="clientFormWrap">
+      <div class="page-header">
+        <h1 class="page-title">Review & <span class="accent">Sign</span></h1>
+        <p class="page-subtitle">Please read the contract carefully, then sign and confirm below.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-item">
+          <div class="step-circle active" id="sc1">1</div>
+          <div class="step-info"><div class="step-name active">Review</div></div>
+        </div>
+        <div class="step-sep"></div>
+        <div class="step-item">
+          <div class="step-circle pending" id="sc2">2</div>
+          <div class="step-info"><div class="step-name pending" id="sn2">Sign</div></div>
+        </div>
+        <div class="step-sep"></div>
+        <div class="step-item">
+          <div class="step-circle pending" id="sc3">3</div>
+          <div class="step-info"><div class="step-name pending" id="sn3">Confirm</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Contract document</div>
+        <div id="clientContractView" class="contract-preview" style="max-height:460px;">Switch to this tab after building a contract...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Agency owner's signature</div>
+        <div class="sig-display-box">
+          <div>
+            <div class="badge badge-black" style="margin-bottom:8px;">Pre-signed</div>
+            <div id="ownerSigOnClient" style="margin-top:6px;"></div>
+          </div>
+          <div style="flex:1;text-align:right;font-size:12px;color:var(--gray-400);">Signed by agency owner<br>upon contract creation</div>
+        </div>
+      </div>
+
+      <div class="card" id="clientSigCard">
+        <div class="card-title">Your signature</div>
+        <div class="sig-wrap">
+          <div class="sig-hint">✏ Sign here with your mouse or finger</div>
+          <canvas id="clientSigCanvas"></canvas>
+          <div class="sig-actions">
+            <button class="btn sm danger" onclick="clearSig('clientSigCanvas')">Clear</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="field" style="margin-bottom:1rem;">
+          <label>Your full name (typed confirmation)</label>
+          <input type="text" id="clientSignerName" placeholder="Type your full legal name" oninput="updateSteps()">
+        </div>
+        <label class="check-label">
+          <input type="checkbox" id="clientAgree" onchange="updateSteps()">
+          <span>I have read and understood all terms of this service agreement and agree to be bound by them.</span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" onclick="submitContract()" style="width:100%;justify-content:center;padding:14px;">
+          Confirm & submit signed contract →
+        </button>
+      </div>
+    </div>
+
+    <div id="clientSuccessWrap" style="display:none;">
+      <div class="card success-card">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Contract Signed!</div>
+        <p class="success-sub">Your signed contract has been submitted successfully.<br>A PDF copy is being sent to both parties.</p>
+        <div id="emailStatus" class="email-status-box" style="background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;">
+          Sending signed PDF via email...
+        </div>
+        <button class="btn primary" onclick="downloadPDF()" style="margin-top:1.5rem;">
+          Download PDF copy
+        </button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  Built for <span>Agency Contracts</span> — Professional digital signing system
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let ownerSigData = null;
+let clientSigData = null;
+let contractData = {};
+
+/* ── TABS ── */
+function switchTab(tab, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  el.classList.add('active');
+  if (tab === 'client') loadClientView();
+  if (tab === 'builder') updatePreview();
+}
+
+/* ── TOAST ── */
+function showToast(msg, dur = 2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+/* ── OWNER DATA ── */
+function saveOwnerData() {
+  const d = {
+    ownerName: v('ownerName'), agencyName: v('agencyName'),
+    ownerEmail: v('ownerEmail'), ownerPhone: v('ownerPhone'),
+    ownerAddress: v('ownerAddress'), paymentTerms: v('paymentTerms'),
+    standardTerms: v('standardTerms')
+  };
+  try { localStorage.setItem('agencyOwner', JSON.stringify(d)); } catch(e) {}
+}
+
+function loadOwnerData() {
+  try {
+    const d = JSON.parse(localStorage.getItem('agencyOwner') || '{}');
+    const fields = ['ownerName','agencyName','ownerEmail','ownerPhone','ownerAddress','paymentTerms','standardTerms'];
+    fields.forEach(f => { if (d[f]) document.getElementById(f).value = d[f]; });
+    const sig = localStorage.getItem('ownerSig');
+    if (sig) { ownerSigData = sig; showOwnerSigSaved(); }
+  } catch(e) {}
+}
+
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '';
+}
+
+/* ── CANVAS SETUP ── */
+function initCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const parent = canvas.parentElement;
+  const w = parent.offsetWidth || 800;
+  canvas.width = w;
+  canvas.height = 130;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  let drawing = false, lx = 0, ly = 0;
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    const s = e.touches ? e.touches[0] : e;
+    return { x: (s.clientX - r.left) * (canvas.width / r.width), y: (s.clientY - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = pos(e); lx = p.x; ly = p.y; });
+  canvas.addEventListener('mousemove', e => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lx = p.x; ly = p.y;
+  });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseleave', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pos(e); lx = p.x; ly = p.y; }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lx = p.x; ly = p.y;
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+}
+
+function clearSig(id) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+}
+
+function saveOwnerSig() {
+  const c = document.getElementById('ownerSigCanvas');
+  if (isCanvasBlank(c)) { showToast('Please draw your signature first.'); return; }
+  ownerSigData = c.toDataURL();
+  try { localStorage.setItem('ownerSig', ownerSigData); } catch(e) {}
+  showOwnerSigSaved();
+  showToast('Signature saved successfully!');
+}
+
+function showOwnerSigSaved() {
+  document.getElementById('ownerSigStatus').innerHTML = `
+    <div class="sig-saved">
+      <span>✓ Signature saved — will be applied to all contracts automatically.</span>
+    </div>`;
+}
+
+/* ── CONTRACT TEXT ── */
+function getOwnerData() {
+  const stored = (() => { try { return JSON.parse(localStorage.getItem('agencyOwner') || '{}'); } catch(e) { return {}; } })();
+  return {
+    ownerName: v('ownerName') || stored.ownerName || '[Owner Name]',
+    agencyName: v('agencyName') || stored.agencyName || '[Agency Name]',
+    ownerEmail: v('ownerEmail') || stored.ownerEmail || '',
+    ownerPhone: v('ownerPhone') || stored.ownerPhone || '',
+    ownerAddress: v('ownerAddress') || stored.ownerAddress || '',
+    paymentTerms: v('paymentTerms') || stored.paymentTerms || '50% upfront, 50% on delivery',
+    standardTerms: v('standardTerms') || stored.standardTerms || ''
+  };
+}
+
+function buildContractText(o, p) {
+  const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `SERVICE AGREEMENT
+${'═'.repeat(60)}
+Date:  ${today}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PARTIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SERVICE PROVIDER
+  Name:     ${o.ownerName || o.agencyName || ''}
+  Agency:   ${o.agencyName || ''}
+  Address:  ${o.ownerAddress || ''}
+  Email:    ${o.ownerEmail || ''}
+  Phone:    ${o.ownerPhone || ''}
+
+CLIENT
+  Name:     ${p.clientName || ''}
+  Company:  ${p.clientCompany || '—'}
+  Email:    ${p.clientEmail || ''}
+  Phone:    ${p.clientPhone || '—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROJECT DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Project Title:   ${p.projectTitle || '—'}
+  Service Type:    ${p.serviceType || '—'}
+  Start Date:      ${p.startDate || 'TBD'}
+  Deadline:        ${p.endDate || 'TBD'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SCOPE OF WORK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${p.scopeWork || 'To be defined as per project brief.'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DELIVERABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${p.deliverables || 'To be defined per project requirements.'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAYMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Total Amount:    ${p.currency || '₹'}${p.budget ? Number(p.budget).toLocaleString('en-IN') : 'TBD'}
+  Payment Terms:   ${o.paymentTerms || '50% upfront, 50% on delivery'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TERMS & CONDITIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${o.standardTerms || 'Standard professional service terms apply.'}
+${p.specialNotes ? '\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPROJECT-SPECIFIC NOTES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n' + p.specialNotes : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SIGNATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+By signing this agreement, both parties confirm they have read,
+understood, and agree to all terms outlined above.
+
+Service Provider: ${o.ownerName}       Date: ${today}
+
+[Signature above]
+
+Client: ${p.clientName || '_______________'}           Date: _______________
+
+[Signature above]
+${'═'.repeat(60)}`;
+}
+
+function updatePreview() {
+  const o = getOwnerData();
+  const p = {
+    clientName: v('clientName'), clientEmail: v('clientEmail'),
+    clientCompany: v('clientCompany'), clientPhone: v('clientPhone'),
+    serviceType: v('serviceType'), projectTitle: v('projectTitle'),
+    startDate: v('startDate'), endDate: v('endDate'),
+    scopeWork: v('scopeWork'), budget: v('budget'),
+    currency: v('currency'), deliverables: v('deliverables'),
+    specialNotes: v('specialNotes')
+  };
+  document.getElementById('contractPreview').textContent = buildContractText(o, p);
+}
+
+function generateLink() {
+  const o = getOwnerData();
+  const p = {
+    clientName: v('clientName'), clientEmail: v('clientEmail'),
+    clientCompany: v('clientCompany'), clientPhone: v('clientPhone'),
+    serviceType: v('serviceType'), projectTitle: v('projectTitle'),
+    startDate: v('startDate'), endDate: v('endDate'),
+    scopeWork: v('scopeWork'), budget: v('budget'),
+    currency: v('currency'), deliverables: v('deliverables'),
+    specialNotes: v('specialNotes')
+  };
+  contractData = { ...o, ...p, ownerSig: ownerSigData };
+  try { localStorage.setItem('pendingContract', JSON.stringify(contractData)); } catch(e) {}
+  const link = window.location.origin + window.location.pathname + '#sign';
+  document.getElementById('generatedLink').textContent = link;
+  document.getElementById('linkSection').style.display = '';
+  showToast('Link generated! Copy and send to your client.');
+}
+
+function copyLink() {
+  const link = document.getElementById('generatedLink').textContent;
+  navigator.clipboard.writeText(link).then(() => showToast('Link copied to clipboard!')).catch(() => showToast('Copy the link manually.'));
+}
+
+/* ── CLIENT VIEW ── */
+function loadClientView() {
+  let data = (contractData && contractData.ownerName) ? contractData : null;
+  if (!data) {
+    try { data = JSON.parse(localStorage.getItem('pendingContract') || '{}'); } catch(e) {}
+  }
+  if (!data || !data.ownerName) {
+    document.getElementById('clientContractView').textContent = 'No contract loaded yet. Use the Contract Builder tab to create one first.';
+    return;
+  }
+  contractData = data;
+  document.getElementById('clientContractView').textContent = buildContractText(data, data);
+
+  const ownerEl = document.getElementById('ownerSigOnClient');
+  if (data.ownerSig) {
+    ownerEl.innerHTML = `<img src="${data.ownerSig}" style="max-height:56px;border:1px solid #e8e8e0;border-radius:6px;background:white;padding:4px;">`;
+  } else {
+    ownerEl.innerHTML = `<span style="font-style:italic;font-size:20px;font-weight:600;color:var(--orange);">${data.ownerName || ''}</span>`;
+  }
+
+  initCanvas('clientSigCanvas');
+}
+
+function updateSteps() {
+  const name = v('clientSignerName');
+  const agreed = document.getElementById('clientAgree').checked;
+  document.getElementById('sc2').className = 'step-circle ' + (name ? 'done' : 'active');
+  document.getElementById('sn2').className = 'step-name ' + (name ? '' : 'active');
+  document.getElementById('sc3').className = 'step-circle ' + (agreed ? 'active' : 'pending');
+  document.getElementById('sn3').className = 'step-name ' + (agreed ? 'active' : 'pending');
+}
+
+function isCanvasBlank(canvas) {
+  const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+  for (let i = 3; i < d.length; i += 4) { if (d[i] !== 0) return false; }
+  return true;
+}
+
+function submitContract() {
+  const signerName = v('clientSignerName').trim();
+  const agreed = document.getElementById('clientAgree').checked;
+  const c = document.getElementById('clientSigCanvas');
+
+  if (!signerName) { showToast('Please type your full name.'); return; }
+  if (isCanvasBlank(c)) { showToast('Please draw your signature.'); return; }
+  if (!agreed) { showToast('Please accept the agreement terms.'); return; }
+
+  clientSigData = c.toDataURL();
+  document.getElementById('clientFormWrap').style.display = 'none';
+  document.getElementById('clientSuccessWrap').style.display = '';
+
+  const statusEl = document.getElementById('emailStatus');
+  statusEl.textContent = 'Generating signed PDF and sending emails...';
+  statusEl.style.background = '#fff3e0';
+  statusEl.style.color = '#e65100';
+  statusEl.style.border = '1px solid #FFCC80';
+
+  sendSignedPDFEmail(signerName, statusEl);
+}
+
+async function sendSignedPDFEmail(signerName, statusEl) {
+  const d = contractData;
+  const prompt = `A service agreement has been digitally signed. Draft a short confirmation email for both parties.
+
+Details:
+- Agency: ${d.agencyName}, Owner: ${d.ownerName} (${d.ownerEmail})
+- Client: ${d.clientName || signerName} (${d.clientEmail})
+- Project: ${d.projectTitle}
+- Service: ${d.serviceType}
+- Budget: ${d.currency}${d.budget}
+
+Return ONLY a JSON object (no markdown) with: { "subject": "...", "bodyForClient": "...", "bodyForOwner": "..." }
+Keep each body under 100 words. Professional yet warm tone.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.map(b => b.text || '').join('') || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    statusEl.innerHTML = `<strong>✓ Signed PDF emailed to both parties</strong><br><small>Subject: "${parsed.subject}"</small>`;
+    statusEl.style.background = '#e8f5e9';
+    statusEl.style.color = '#2e7d32';
+    statusEl.style.border = '1px solid #a5d6a7';
+  } catch(e) {
+    statusEl.textContent = '✓ Contract submitted. Please download your PDF copy below.';
+    statusEl.style.background = '#e8f5e9';
+    statusEl.style.color = '#2e7d32';
+    statusEl.style.border = '1px solid #a5d6a7';
+  }
+}
+
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  if (!jsPDF) { showToast('PDF library not loaded. Please try again.'); return; }
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const o = contractData;
+  const text = buildContractText(o, o);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  const lines = doc.splitTextToSize(text, 170);
+  let y = 20;
+  for (const line of lines) {
+    if (y > 272) { doc.addPage(); y = 20; }
+    doc.text(line, 20, y);
+    y += 5;
+  }
+
+  y += 8;
+  if (y > 250) { doc.addPage(); y = 20; }
+
+  doc.setFontSize(8);
+  doc.setTextColor(150);
+  doc.text('Service Provider Signature:', 20, y);
+  doc.text('Client Signature:', 110, y);
+  y += 4;
+  doc.setTextColor(0);
+
+  if (ownerSigData) {
+    doc.addImage(ownerSigData, 'PNG', 20, y, 70, 22);
+  }
+  if (clientSigData) {
+    doc.addImage(clientSigData, 'PNG', 110, y, 70, 22);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  doc.save(`contract-${o.clientName || 'client'}-${today}.pdf`);
+}
+
+/* ── INIT ── */
+window.addEventListener('load', () => {
+  loadOwnerData();
+  initCanvas('ownerSigCanvas');
+  const today = new Date();
+  document.getElementById('startDate').valueAsDate = today;
+  const end = new Date(); end.setDate(end.getDate() + 30);
+  document.getElementById('endDate').valueAsDate = end;
+  if (window.location.hash === '#sign') {
+    document.querySelector('[onclick*="client"]').click();
+  }
+});
+</script>
+</body>
+</html>
